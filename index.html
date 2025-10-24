@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>DevTech Academy - Gerenciamento de Alunos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet" href="css/bootstrap.min.css">
+
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+    .container {
+      max-width: 1000px;
+      margin-top: 40px;
+    }
+    .card {
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1 class="text-center text-primary mb-4"> Formulario De Alunos</h1>
+
+    <div class="card">
+      <div class="card-header bg-primary text-white">
+        <strong>Cadastro de Alunos</strong>
+      </div>
+      <div class="card-body">
+        <form id="formAluno" class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Nome:</label>
+            <input type="text" id="nome" class="form-control" required>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Idade:</label>
+            <input type="number" id="idade" class="form-control" required>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Curso:</label>
+            <select id="curso" class="form-select" required>
+              <option value="">Selecione...</option>
+              <option>Fullstack</option>
+              <option>Frotend</option>
+              <option>Backend</option>
+              <option>Redes</option>
+              <option>Banco De Dados</option>
+            </select>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Nota Final:</label>
+            <input type="number" id="notaFinal" step="0.1" class="form-control" required>
+          </div>
+
+          <div class="col-12">
+            <button type="submit" class="btn btn-success">Cadastrar</button>
+            <button type="reset" class="btn btn-secondary">Limpar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header bg-dark text-white">
+        <strong>Lista de Alunos</strong>
+      </div>
+      <div class="card-body table-responsive">
+        <table class="table table-striped" id="tabelaAlunos">
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Idade</th>
+              <th>Curso</th>
+              <th>Nota Final</th>
+              <th>Aprovado?</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header bg-info text-white">
+        <strong>Relatórios</strong>
+      </div>
+      <div class="card-body">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <button class="btn btn-primary" id="btnAprovados">Alunos Aprovados</button>
+          <button class="btn btn-secondary" id="btnMediaNotas">Média das Notas</button>
+          <button class="btn btn-secondary" id="btnMediaIdades">Média das Idades</button>
+          <button class="btn btn-secondary" id="btnOrdemAlfabetica">Ordem Alfabética</button>
+          <button class="btn btn-secondary" id="btnPorCurso">Qtd. por Curso</button>
+        </div>
+        <div id="relatorios"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    class Aluno {
+      constructor(nome, idade, curso, notaFinal) {
+        this.nome = nome;
+        this.idade = Number(idade);
+        this.curso = curso;
+        this.notaFinal = Number(notaFinal);
+      }
+
+      isAprovado() {
+        return this.notaFinal >= 7;
+      }
+
+      toString() {
+        return `${this.nome} (${this.curso}) - Nota: ${this.notaFinal}`;
+      }
+    }
+
+
+    let alunos = [];
+    let indexEditando = null;
+
+    const form = document.getElementById('formAluno');
+    const tabela = document.querySelector('#tabelaAlunos tbody');
+    const relatoriosDiv = document.getElementById('relatorios');
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+
+      const nome = document.getElementById('nome').value;
+      const idade = document.getElementById('idade').value;
+      const curso = document.getElementById('curso').value;
+      const notaFinal = document.getElementById('notaFinal').value;
+
+      if (indexEditando !== null) {
+        alunos[indexEditando] = new Aluno(nome, idade, curso, notaFinal);
+        alert('Aluno atualizado com sucesso!');
+        indexEditando = null;
+      } else {
+        alunos.push(new Aluno(nome, idade, curso, notaFinal));
+        alert('Aluno cadastrado com sucesso!');
+      }
+
+      form.reset();
+      renderTabela();
+    });
+
+    const renderTabela = () => {
+      tabela.innerHTML = '';
+      alunos.forEach((aluno, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${aluno.nome}</td>
+          <td>${aluno.idade}</td>
+          <td>${aluno.curso}</td>
+          <td>${aluno.notaFinal}</td>
+          <td>${aluno.isAprovado() ? 'sim' : 'não'}</td>
+          <td>
+            <button class="btn btn-warning btn-sm me-1" onclick="editarAluno(${index})">Editar</button>
+            <button class="btn btn-danger btn-sm" onclick="excluirAluno(${index})">Excluir</button>
+          </td>
+        `;
+        tabela.appendChild(tr);
+      });
+    };
+
+    window.editarAluno = index => {
+      const aluno = alunos[index];
+      document.getElementById('nome').value = aluno.nome;
+      document.getElementById('idade').value = aluno.idade;
+      document.getElementById('curso').value = aluno.curso;
+      document.getElementById('notaFinal').value = aluno.notaFinal;
+      indexEditando = index;
+      alert('Modo de edição ativado.');
+    };
+
+    window.excluirAluno = index => {
+      if (confirm('Deseja realmente excluir este aluno?')) {
+        alunos.splice(index, 1);
+        renderTabela();
+        alert('Aluno excluído com sucesso!');
+      }
+    };
+
+    document.getElementById('btnAprovados').addEventListener('click', () => {
+      const aprovados = alunos.filter(a => a.isAprovado());
+      relatoriosDiv.innerHTML = `<h5>Alunos Aprovados:</h5><ul>${aprovados.map(a => `<li>${a.toString()}</li>`).join('')}</ul>`;
+    });
+
+    document.getElementById('btnMediaNotas').addEventListener('click', () => {
+      const media = (alunos.reduce((s, a) => s + a.notaFinal, 0) / alunos.length || 0).toFixed(2);
+      relatoriosDiv.innerHTML = `<p><strong>Média das Notas:</strong> ${media}</p>`;
+    });
+
+    document.getElementById('btnMediaIdades').addEventListener('click', () => {
+      const media = (alunos.reduce((s, a) => s + a.idade, 0) / alunos.length || 0).toFixed(1);
+      relatoriosDiv.innerHTML = `<p><strong>Média das Idades:</strong> ${media}</p>`;
+    });
+
+    document.getElementById('btnOrdemAlfabetica').addEventListener('click', () => {
+      const nomes = alunos.map(a => a.nome).sort();
+      relatoriosDiv.innerHTML = `<h5>Alunos em Ordem Alfabética:</h5><p>${nomes.join(', ')}</p>`;
+    });
+
+    document.getElementById('btnPorCurso').addEventListener('click', () => {
+      const contagem = alunos.reduce((acc, a) => {
+        acc[a.curso] = (acc[a.curso] || 0) + 1;
+        return acc;
+      }, {});
+      const html = Object.entries(contagem).map(([curso, qtd]) => `<li>${curso}: ${qtd}</li>`).join('');
+      relatoriosDiv.innerHTML = `<h5>Quantidade de Alunos por Curso:</h5><ul>${html}</ul>`;
+    });
+  </script>
+</body>
+</html>
